@@ -42,3 +42,27 @@ def test_missing_folder_raises(tmp_path):
 
 def test_to_dict_includes_main_language(python_project):
     assert scan(python_project).to_dict()["main_language"] == "Python"
+
+
+def test_cargo_dependencies(tmp_path):
+    (tmp_path / "Cargo.toml").write_text(
+        '[dependencies]\nserde = "1"\nlocal = { path = "../local" }\n'
+        '[dev-dependencies]\nrstest = "1"'
+    )
+    assert scan(tmp_path).dependencies == ["serde", "local"]
+
+
+def test_go_dependencies(tmp_path):
+    (tmp_path / "go.mod").write_text(
+        "module example.org/app\nrequire example.org/a v1.0.0\nrequire (\n"
+        " example.org/b v1.2.0 // indirect\n example.org/a v1.0.0\n)\n"
+        "exclude (\n example.org/c v1.0.0\n)\n"
+    )
+    assert scan(tmp_path).dependencies == ["example.org/a", "example.org/b"]
+
+
+def test_bad_manifests(tmp_path):
+    for invalid in (b"[dependencies", b"\xff"):
+        (tmp_path / "Cargo.toml").write_bytes(invalid)
+        (tmp_path / "go.mod").write_bytes(b"require\nrequire bad\xff v1.0.0\n")
+        assert scan(tmp_path).dependencies == []

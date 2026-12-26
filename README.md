@@ -32,6 +32,7 @@ Wrote todo-api/README.md
 
 - 🔍 **Scans your project**: detects languages, dependency files (`requirements.txt`,
   `package.json`, `Cargo.toml`, `go.mod`, ...), entry points, tests, and license.
+  Dependency names include Cargo `[dependencies]` and Go `require` entries.
 - 🤖 **Pluggable LLM providers**: OpenAI (and any OpenAI-compatible API), Anthropic,
   and Ollama for free local models.
 - 📴 **Offline mode**: builds a basic README straight from the scan, no API key needed.

@@ -207,8 +207,44 @@ def read_dependencies(root: Path, dependency_files: dict[str, str]) -> list[str]
     if "pyproject.toml" in dependency_files:
         deps.extend(_pyproject_dependencies(root / "pyproject.toml"))
 
+    if "Cargo.toml" in dependency_files:
+        try:
+            import tomllib
+        except ModuleNotFoundError:  # Python 3.10
+            import tomli as tomllib
+        try:
+            with (root / "Cargo.toml").open("rb") as manifest:
+                cargo = tomllib.load(manifest).get("dependencies")
+            if isinstance(cargo, dict):
+                deps.extend(cargo)
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            pass
+
+    if "go.mod" in dependency_files:
+        deps.extend(_go_dependencies(root / "go.mod"))
+
     # Keep order, drop duplicates.
     return list(dict.fromkeys(d for d in deps if d))
+
+
+def _go_dependencies(path: Path) -> list[str]:
+    names = []
+    in_require = False
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        fields = line.partition("//")[0].split()
+        if fields == [")"]:
+            in_require = False
+            continue
+        if not in_require:
+            if fields[:1] != ["require"]:
+                continue
+            fields = fields[1:]
+            if fields == ["("]:
+                in_require = True
+                continue
+        if len(fields) == 2 and fields[1].startswith("v") and "\ufffd" not in fields[0]:
+            names.append(fields[0].strip('"'))
+    return names
 
 
 def _pyproject_dependencies(path: Path) -> list[str]:
