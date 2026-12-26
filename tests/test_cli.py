@@ -70,3 +70,21 @@ def test_list_commands():
 def test_clean_output_strips_fences():
     assert clean_output("```markdown\n# Title\n```") == "# Title\n"
     assert clean_output("# Title") == "# Title\n"
+
+
+def test_preview_matches_provider_prompt(python_project, monkeypatch):
+    prompts = []
+
+    def capture(self, prompt, info):
+        prompts.append(prompt)
+        return "# Generated"
+
+    monkeypatch.setattr("readmesmith.providers.openai.OpenAIProvider.generate", capture)
+    args = ["generate", str(python_project), "--provider", "openai", "--template", "minimal"]
+    preview = runner.invoke(app, [*args, "--show-prompt"])
+    assert preview.exit_code == 0, preview.output
+    assert not prompts
+    assert not (python_project / "README.md").exists()
+    generated = runner.invoke(app, [*args, "--stdout"])
+    assert generated.exit_code == 0, generated.output
+    assert prompts == [preview.stdout]

@@ -59,6 +59,10 @@ readmesmith generate path/to/project --provider openai
 # Use a free local model with Ollama (https://ollama.com)
 readmesmith generate path/to/project --provider ollama --model llama3.2
 
+# Preview the exact prompt without calling a provider or writing a README
+readmesmith generate . --show-prompt --template minimal
+
+
 # Print instead of saving, pick a template, overwrite an existing README
 readmesmith generate . --stdout --template minimal
 readmesmith generate . --force
