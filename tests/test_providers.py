@@ -53,3 +53,36 @@ def test_anthropic_provider_parses_response(monkeypatch, python_project):
 def test_every_provider_has_a_default_model():
     for cls in PROVIDERS.values():
         assert cls.name and cls.default_model
+
+
+def test_gemini_request(monkeypatch, python_project):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def fake_post(url, payload, headers):
+        assert (
+            url == "https://generativelanguage.googleapis.com/v1beta/models/custom:generateContent"
+        )
+        assert headers == {"x-goog-api-key": "test-key"}
+        assert payload == {"contents": [{"parts": [{"text": "prompt"}]}]}
+        parts = [{"thought": True, "text": "hidden"}, {"text": "# "}, {"text": "Hello"}]
+        return {"candidates": [{"content": {"parts": parts}}]}
+
+    monkeypatch.setattr("readmesmith.providers.gemini.post_json", fake_post)
+    provider = get_provider("gemini", model="models/custom")
+    assert provider.generate("prompt", scan(python_project)) == "# Hello"
+
+
+def test_gemini_missing_key(monkeypatch, python_project):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(ProviderError, match="GEMINI_API_KEY"):
+        get_provider("gemini").generate("prompt", scan(python_project))
+
+
+@pytest.mark.parametrize(
+    "data", [{}, {"candidates": []}, {"candidates": [{"content": {"parts": []}}]}]
+)
+def test_gemini_empty_response(monkeypatch, python_project, data):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr("readmesmith.providers.gemini.post_json", lambda *args: data)
+    with pytest.raises(ProviderError, match="Gemini"):
+        get_provider("gemini").generate("prompt", scan(python_project))

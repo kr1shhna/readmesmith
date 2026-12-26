@@ -32,7 +32,7 @@ Wrote todo-api/README.md
 
 - 🔍 **Scans your project**: detects languages, dependency files (`requirements.txt`,
   `package.json`, `Cargo.toml`, `go.mod`, ...), entry points, tests, and license.
-- 🤖 **Pluggable LLM providers**: OpenAI (and any OpenAI-compatible API), Anthropic,
+- 🤖 **Pluggable LLM providers**: OpenAI (and any OpenAI-compatible API), Anthropic, Gemini,
   and Ollama for free local models.
 - 📴 **Offline mode**: builds a basic README straight from the scan, no API key needed.
 - 📝 **Templates**: plain Markdown files. Use a built-in one or bring your own.
@@ -79,6 +79,7 @@ readmesmith providers
 | Offline     | `-p offline`     | none                   | Default. No AI, built from the scan.              |
 | OpenAI      | `-p openai`      | `OPENAI_API_KEY`       | Set `OPENAI_BASE_URL` for Groq, OpenRouter, etc.  |
 | Anthropic   | `-p anthropic`   | `ANTHROPIC_API_KEY`    | Claude models.                                    |
+| Gemini      | `-p gemini`      | `GEMINI_API_KEY`       | Defaults to `gemini-3.5-flash`. Use `--model` to override. |
 | Ollama      | `-p ollama`      | none                   | Runs on your machine. Set `OLLAMA_HOST` if needed.|
 
 Pick any model with `--model`.

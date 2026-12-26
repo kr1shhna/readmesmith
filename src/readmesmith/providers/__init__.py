@@ -7,12 +7,14 @@ from __future__ import annotations
 
 from readmesmith.providers.anthropic import AnthropicProvider
 from readmesmith.providers.base import Provider, ProviderError
+from readmesmith.providers.gemini import GeminiProvider
 from readmesmith.providers.offline import OfflineProvider
 from readmesmith.providers.ollama import OllamaProvider
 from readmesmith.providers.openai import OpenAIProvider
 
 PROVIDERS: dict[str, type[Provider]] = {
-    p.name: p for p in (OfflineProvider, OpenAIProvider, AnthropicProvider, OllamaProvider)
+    p.name: p
+    for p in (OfflineProvider, OpenAIProvider, AnthropicProvider, GeminiProvider, OllamaProvider)
 }
 
 
